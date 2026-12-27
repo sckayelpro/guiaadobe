@@ -1,13 +1,14 @@
 window.GUIDES_DATA = {
   "guides": [
     {
-      "id": "remarcado-casa",
-      "e": "🏠",
-      "t": "Remarcado 3D de casa",
-      "d": "Contorno amarillo que se dibuja y se rellena sobre el techo.",
-      "level": "Básico",
-      "time": "~5 min",
-      "steps": [
+  "id": "remarcado-casa",
+  "e": "🏠",
+  "t": "Remarcado 3D de casa",
+  "d": "Contorno amarillo que se dibuja y se rellena sobre el techo.",
+  "level": "Básico",
+  "time": "~5 min",
+  "cover": "img/portada-casa.jpg",
+  "steps": [
         {
           "t": "Rastreo de cámara",
           "b": "Haz clic en tu video y aplica **Efecto > Rastreador de cámara 3D**.\n\nEspera a que termine de analizar la toma.\n\n> Si el rastreo falla, prueba con un fragmento más corto o con la calidad de vista previa en Completa.",

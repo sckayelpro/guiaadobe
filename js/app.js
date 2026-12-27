@@ -104,6 +104,14 @@ async function addImages(i, files) {
   }
   changed(); drawGuide(); toast("Imagen añadida");
 }
+async function setCover(file) {
+  const g = data.guides.find(x => x.id === cur); if (!g || !file) return;
+  try {
+    g.cover = await readImage(file);
+    changed(); drawGuide(); toast("Portada añadida");
+  } catch (e) {}
+}
+
 
 /* ---------- Banner y exportación ---------- */
 function drawBanner() {
@@ -128,7 +136,10 @@ function cardsMarkup() {
   const cards = list.map(g => {
     const n = g.steps.length, d = progress(g.id).filter(x => x < n).length;
     const badges = [g.level, g.time].filter(Boolean).map(b => `<span class="badge">${esc(b)}</span>`).join("");
+    const coverSrc = safeImg(g.cover);
+    const coverHtml = coverSrc ? `<img class="card-cover" src="${esc(coverSrc)}" alt="Resultado de ${esc(g.t)}" loading="lazy">` : "";
     return `<button class="card" data-go="${esc(g.id)}">
+      ${coverHtml}
       <div class="top"><span class="e">${esc(g.e)}</span><div class="badges">${badges}</div></div>
       <b>${esc(g.t)}</b>
       <small>${esc(g.d)}</small>
@@ -140,6 +151,7 @@ function cardsMarkup() {
   const empty = !list.length ? `<div class="empty">${q ? "Sin resultados." : "Todavía no hay guías."}</div>` : "";
   return cards + add + empty;
 }
+
 
 function drawHome() {
   app.innerHTML = `<input class="search" id="q" placeholder="🔍 Buscar guía (ej. 3D, avenidas, pin)…" value="${esc(query)}"><div class="grid" id="grid">${cardsMarkup()}</div>`;
@@ -155,13 +167,24 @@ function drawGuide() {
   const done = progress(g.id), n = g.steps.length, pct = n ? Math.round(done.filter(x => x < n).length / n * 100) : 0;
   const badges = [g.level, g.time].filter(Boolean).map(b => `<span class="badge">${esc(b)}</span>`).join("");
 
+    const coverSrc = safeImg(g.cover);
   const head = editing
-    ? `<div class="row" style="margin:14px 0 0"><input id="ge" style="width:84px;font-size:26px;text-align:center" maxlength="4" value="${esc(g.e)}" aria-label="Emoji"><input id="gt" style="flex:1" value="${esc(g.t)}" aria-label="Título"></div>
+    ? `<div class="cover-edit" data-cover-drop>
+         ${coverSrc ? `<img src="${esc(coverSrc)}" alt="Portada">` : ""}
+         <div class="row" style="margin-top:0">
+           <button type="button" id="upcover">🖼️ ${coverSrc ? "Cambiar portada" : "Añadir portada (resultado final)"}</button>
+           ${coverSrc ? `<button type="button" class="d" id="rmcover">Quitar portada</button>` : ""}
+         </div>
+         <p class="note">También puedes arrastrar una imagen aquí o pegarla con Ctrl+V en el título.</p>
+       </div>
+       <div class="row" style="margin:14px 0 0"><input id="ge" style="width:84px;font-size:26px;text-align:center" maxlength="4" value="${esc(g.e)}" aria-label="Emoji"><input id="gt" style="flex:1" value="${esc(g.t)}" aria-label="Título"></div>
        <input id="gd" style="margin:8px 0 0" placeholder="Descripción corta" value="${esc(g.d)}">
        <div class="row"><input id="gl" style="flex:1" placeholder="Nivel (ej. Básico / Medio)" value="${esc(g.level || "")}"><input id="gm" style="flex:1" placeholder="Tiempo (ej. ~5 min)" value="${esc(g.time || "")}"></div>`
-    : `<div class="hero"><span class="e">${esc(g.e)}</span><h2>${esc(g.t)}</h2></div>
+    : `${coverSrc ? `<img class="hero-cover" src="${esc(coverSrc)}" alt="Resultado final de ${esc(g.t)}">` : ""}
+       <div class="hero"><span class="e">${esc(g.e)}</span><h2>${esc(g.t)}</h2></div>
        ${badges ? `<div class="meta-row">${badges}</div>` : ""}
        <p class="desc">${esc(g.d)}</p>`;
+
 
   const steps = g.steps.map((s, i) => {
     const imgs = (s.img || []).map((raw, k) => {
@@ -206,11 +229,15 @@ app.addEventListener("click", e => {
   const t = e.target.closest("button,img,a"); if (!t) return;
   const d = t.dataset, g = data.guides.find(x => x.id === cur);
   if (d.copy != null) { copyText(d.copy, "Copiado al portapapeles"); return; }
-  if (t.tagName === "IMG") {
-    const src = safeImg(t.src); if (!src) return;
-    $("#lb").innerHTML = `<img src="${esc(src)}" alt="">`;
-    $("#lb").style.display = "grid"; return;
-  }
+  if (t.tagName === "IMG" && !t.classList.contains("card-cover")) {
+  const src = safeImg(t.src); if (!src) return;
+  $("#lb").innerHTML = `<img src="${esc(src)}" alt="">`;
+  $("#lb").style.display = "grid"; return;
+}
+
+  if (t.id === "upcover") { const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.onchange = () => setCover(f.files[0]); f.click(); return; }
+if (t.id === "rmcover") { delete g.cover; changed(); drawGuide(); return; }
+
   if (d.go) { location.hash = d.go; return; }
   if (t.id === "back") { location.hash = ""; return; }
   if (t.id === "share") { copyText(location.href, "Enlace copiado"); return; }
@@ -247,17 +274,28 @@ app.addEventListener("input", e => {
 });
 
 app.addEventListener("paste", e => {
-  const i = e.target.dataset && e.target.dataset.b; if (i == null) return;
   const files = [...e.clipboardData.files].filter(f => f.type.startsWith("image/"));
-  if (files.length) { e.preventDefault(); addImages(+i, files); }
+  if (!files.length) return;
+  if (e.target.id === "gt" || e.target.id === "gd") { e.preventDefault(); setCover(files[0]); return; }
+  const i = e.target.dataset && e.target.dataset.b;
+  if (i != null) { e.preventDefault(); addImages(+i, files); }
 });
-app.addEventListener("dragover", e => { const b = e.target.closest("[data-drop]"); if (b) { e.preventDefault(); b.classList.add("drop"); } });
-app.addEventListener("dragleave", e => { const b = e.target.closest("[data-drop]"); if (b) b.classList.remove("drop"); });
+
+app.addEventListener("dragover", e => { const b = e.target.closest("[data-drop],[data-cover-drop]"); if (b) { e.preventDefault(); b.classList.add("drop"); } });
+app.addEventListener("dragleave", e => { const b = e.target.closest("[data-drop],[data-cover-drop]"); if (b) b.classList.remove("drop"); });
 app.addEventListener("drop", e => {
+  const cb = e.target.closest("[data-cover-drop]");
+  if (cb) {
+    e.preventDefault(); cb.classList.remove("drop");
+    const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/"));
+    if (f) setCover(f);
+    return;
+  }
   const b = e.target.closest("[data-drop]"); if (!b) return;
   e.preventDefault(); b.classList.remove("drop");
   addImages(+b.dataset.drop, [...e.dataTransfer.files].filter(f => f.type.startsWith("image/")));
 });
+
 
 banner.addEventListener("click", async e => {
   if (e.target.id === "export") exportData();
