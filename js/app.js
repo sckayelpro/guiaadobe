@@ -32,8 +32,11 @@ const idb = (mode, fn) => new Promise((res, rej) => {
     };
   } catch (e) { rej(e); }
 });
+const BUILD_VERSION = "2026.12.29.1";
 const getDraft = () => idb("readonly", s => s.get("draft")).catch(() => null);
-const putDraft = v => idb("readwrite", s => s.put(v, "draft")).catch(() => toast("No se pudo guardar el borrador en este navegador"));
+const putDraft = v => idb("readwrite", s => s.put({ version: BUILD_VERSION, guides: v }, "draft"))
+  .catch(() => toast("No se pudo guardar el borrador en este navegador"));
+
 const delDraft = () => idb("readwrite", s => s.delete("draft")).catch(() => {});
 const progress = id => { try { return JSON.parse(localStorage.getItem("p:" + id) || "[]"); } catch (e) { return []; } };
 const setProgress = (id, v) => { try { localStorage.setItem("p:" + id, JSON.stringify(v)); } catch (e) {} };
@@ -357,11 +360,14 @@ window.addEventListener("hashchange", route);
 /* ---------- Inicio ---------- */
 (async () => {
   const draft = await getDraft();
-  if (draft && Array.isArray(draft.guides)) {
-    if (JSON.stringify(draft) === JSON.stringify(BASE)) delDraft();
-    else { data = draft; hasDraft = true; }
+  if (draft && draft.version === BUILD_VERSION && Array.isArray(draft.guides)) {
+    const cleanDraft = { guides: draft.guides };
+    if (JSON.stringify(cleanDraft) === JSON.stringify(BASE)) delDraft();
+    else { data = clone(cleanDraft); hasDraft = true; }
+  } else if (draft) {
+    await delDraft();
   }
   drawBanner(); route();
-
 })();
+
 })();
