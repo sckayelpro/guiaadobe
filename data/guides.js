@@ -8,6 +8,12 @@ window.GUIDES_DATA = {
       "level": "Básico",
       "time": "~10 min",
       "cover": "img/remarcado-casa/01-01.webp",
+      "previewVideo": "assets/remarcado-casa/preview-1.mp4",
+      "downloads": {
+        "zip": "assets/remarcado-casa/remarcado-casa.zip",
+        "aep": "",
+        "sourceVideo": ""
+      },
       "steps": [
         {
           "t": "Rastreo de cámara",
@@ -124,12 +130,18 @@ window.GUIDES_DATA = {
       "level": "Básico",
       "time": "~15 min",
       "cover": "img/remarcado-avenida/00-1.webp",
+      "previewVideo": "assets/remarcado-avenida/preview-2.mp4",
+      "downloads": {
+        "zip": "assets/remarcado-avenida/remarcado-avenida.zip",
+        "aep": "",
+        "sourceVideo": ""
+      },
       "steps": [
         {
           "t": "Rastreo de cámara",
           "b": "Haz clic en tu video y aplica **Efectos y ajustes preestablecidos > Perspectiva > Rastreador de cámara 3D**.\n\nEspera a que termine de analizar la toma.\n\n> Si el rastreo falla, prueba con un fragmento más corto o con la calidad de vista previa en Completa.",
           "img": [
-            "img/remarcado-avenida/01-1.webp",
+            "img/remarcado-avenida/01-1.webp"
           ]
         },
         {
@@ -137,7 +149,7 @@ window.GUIDES_DATA = {
           "b": "- Con Shift, selecciona 3 o 4 puntos sobre la calzada (no en techos), cerca del cruce\n- Clic derecho > Establecer plano de suelo y origen\n- Sobre los mismos puntos, **clic derecho > Crear sólido**\n- Ajusta la configuración de ese sólido y sube los pixeles para que cubra todas las avenidas y calles que se van a remarcar.\n- Sube su Escala (`S`) hasta que cubra toda la avenida. Lo que dibujes fuera del sólido no se verá (procura que se cubra todo con los pixeles y no con la escala para no reducir la calidad de los trazos)\n- Renómbralo (`BASE`) y duplícalo antes de dibujar. Guarda esa (`BASE`) oculta como copia limpia",
           "img": [
             "img/remarcado-avenida/02-1.webp",
-            "img/remarcado-avenida/02-2.webp",
+            "img/remarcado-avenida/02-2.webp"
           ]
         },
         {
@@ -146,7 +158,7 @@ window.GUIDES_DATA = {
           "img": [
             "img/remarcado-avenida/03-1.webp",
             "img/remarcado-avenida/03-2.webp",
-            "img/remarcado-avenida/03-3.webp",
+            "img/remarcado-avenida/03-3.webp"
           ]
         },
         {
@@ -154,7 +166,7 @@ window.GUIDES_DATA = {
           "b": "- Duplica la capa `BORDES_AV_1` (`Ctrl + D`) y renombrala `BORDES_AV_1_NEÓN_1`.\n- Selecciona `BORDES_AV_1_NEÓN_1` y aplica **Efectos y ajustes preestablecidos > Desenfocar y enfocar > Desenfoque Gaussiano**.\n- Ve a **Capa > Modo de fusión > Añadir**. (`F4`)\n- Cambia el color al que prefieras: `#FFD23F`.\n- **Tamaño del pincel:** `6` | **Desenfoque:** `10`.\n\nDuplica `BORDES_AV_1_NEÓN_1` (`Ctrl + D`)  y renombrala `BORDES_AV_1_NEÓN_2`:\n\n- **Tamaño del pincel:** `14` | **Desenfoque:** `40`.\n- Cambia la opacidad de `CONTORNO 3` a **60%** (`T`).\n\nOrdena las capas de arriba hacia abajo: `BORDES_AV_1`, `BORDES_AV_1_NEÓN_1` y `BORDES_AV_1_NEÓN_2`.",
           "img": [
             "img/remarcado-avenida/04-1.webp",
-            "img/remarcado-avenida/04-2.webp",
+            "img/remarcado-avenida/04-2.webp"
           ]
         },
         {
@@ -162,7 +174,7 @@ window.GUIDES_DATA = {
           "b": "- Duplica `BASE`, renómbrala `CORTE_AV_1_1` y súbela justo encima de `BORDES_AV_1`.\n- Activa su ojo, baja la opacidad al *10%* (`T`) y, con la pluma (`G`), dibuja un rectángulo cerrado sobre cada calle que cruza, un poco más ancho que la línea. Puedes hacer varios en la misma capa.\n- En la fila de `BORDES_AV_1`, busca la columna Mate de seguimiento (si no la ves, presiona (`F4`)) y elige `Mate alfa invertida CORTE_AV_1_1`.\n- Para un acabado más fino, selecciona la capa `CORTE_AV_1_1` , presiona (`F`) y pon un *Calado de máscara de `20`. Así los extremos se desvanecen en lugar de terminar en seco.\n- Duplica la capa `CORTE_AV_1_1` 2 veces y arrastra cada capa encima de las capas de bordes neón y vinculalos en la columna Mate de seguimiento (`F4`), con `Mate alfa invertida de la capa corte que corresponda`\n\n> El ojo de CORTE se apagará solo, y eso es normal. Las líneas quedarán cortadas en cada cruce.\n\n",
           "img": [
             "img/remarcado-avenida/05-1.webp",
-            "img/remarcado-avenida/05-2.webp",
+            "img/remarcado-avenida/05-2.webp"
           ]
         },
         {
@@ -172,7 +184,7 @@ window.GUIDES_DATA = {
             "img/remarcado-avenida/06-1.webp",
             "img/remarcado-avenida/06-2.webp",
             "img/remarcado-avenida/06-3.webp",
-            "img/remarcado-avenida/06-4.webp",
+            "img/remarcado-avenida/06-4.webp"
           ]
         },
         {
@@ -180,7 +192,7 @@ window.GUIDES_DATA = {
           "b": "- Crea una nueva capa sólida en **Capa > Nuevo > Sólido** (`Ctrl + Y`).\n- **Nombre:** `OSCURECER` | **Color:** `#000000`.\n- Haz clic en **Crear tamaño comp.**\n- Arrastra la capa debajo de todo y encima del video.\n- Ajusta la opacidad (`T`): `0%` al inicio y `30%` al final del dibujo del trazado.\n- Selecciona los keyframes y suavízalos con `F9`.",
           "img": [
             "img/remarcado-avenida/07-1.webp",
-            "img/remarcado-avenida/07-2.webp",
+            "img/remarcado-avenida/07-2.webp"
           ]
         },
         {
@@ -189,7 +201,7 @@ window.GUIDES_DATA = {
           "img": [
             "img/remarcado-avenida/08-1.webp",
             "img/remarcado-avenida/08-2.webp",
-            "img/remarcado-avenida/08-3.webp",
+            "img/remarcado-avenida/08-3.webp"
           ]
         },
         {
@@ -198,7 +210,7 @@ window.GUIDES_DATA = {
           "img": [
             "img/remarcado-avenida/14-1.webp",
             "img/remarcado-avenida/14-2.webp",
-            "img/remarcado-avenida/14-3.webp",
+            "img/remarcado-avenida/14-3.webp"
           ]
         },
         {
@@ -207,7 +219,7 @@ window.GUIDES_DATA = {
           "img": [
             "img/remarcado-avenida/09-1.webp",
             "img/remarcado-avenida/09-2.webp",
-            "img/remarcado-avenida/09-3.webp",
+            "img/remarcado-avenida/09-3.webp"
           ]
         },
         {
@@ -215,7 +227,7 @@ window.GUIDES_DATA = {
           "b": "Despliega la capa **CONTORNO > Máscaras > Máscara 1 > Trazado de máscara**.\n\n- Activa el cronómetro de **Trazado de máscara** para crear un keyframe al principio del video.\n- Crea un keyframe a la mitad del video. (*Si es necesario, sino solo al final*)\n- Con el cursor en modo flecha, haz clic afuera del trazo (para ajustar punto por punto y no mover todos los puntos).\n- Haz clic en un punto y ajústalo al contorno de la casa; repite con todo el contorno.\n- Crea un keyframe al final del video y repite el ajuste de los puntos al contorno.\n- Selecciona todos los keyframes y presiona `F9`.\n\n> Puedes añadir o quitar puntos para ajustar mejor al contorno de la casa.",
           "img": [
             "img/remarcado-avenida/10-1.webp",
-            "img/remarcado-avenida/10-2.webp",
+            "img/remarcado-avenida/10-2.webp"
           ]
         },
         {
@@ -223,7 +235,7 @@ window.GUIDES_DATA = {
           "b": "- Activa el cronómetro de **Fin**: `0%` al principio del video y `100%` a los `1,5 s`.\n- Selecciona los keyframes y presiona `F9` para suavizarlos.",
           "img": [
             "img/remarcado-avenida/11-1.webp",
-            "img/remarcado-avenida/11-2.webp",
+            "img/remarcado-avenida/11-2.webp"
           ]
         },
         {
@@ -231,7 +243,7 @@ window.GUIDES_DATA = {
           "b": "- Duplica la capa `CONTORNO_CASA`.\n- Selecciona `CONTORNO_CASA 2` y aplica **Efectos y ajustes preestablecidos > Desenfocar y enfocar > Desenfoque Gaussiano**.\n- Ve a **Capa > Modo de fusión > Añadir**.\n- Cambia el color al que prefieras: `#1200FF`.\n- **Tamaño del pincel:** `40` | **Desenfoque:** `10`.\n\nDuplica `CONTORNO_CASA 2` (`Ctrl + D`):\n\n- **Tamaño del pincel:** `80` | **Desenfoque:** `40`.\n- Cambia la opacidad de `CONTORNO_CASA 3` a **80%** (`T`).\n\nOrdena las capas de arriba hacia abajo: `CONTORNO_CASA`, `CONTORNO_CASA 2` y `CONTORNO_CASA 3`.",
           "img": [
             "img/remarcado-avenida/12-1.webp",
-            "img/remarcado-avenida/12-2.webp",
+            "img/remarcado-avenida/12-2.webp"
           ]
         },
         {
@@ -239,7 +251,8 @@ window.GUIDES_DATA = {
           "b": "- Duplica la capa `CONTORNO_CASA` y renómbrala a `RELLENO_CASA` (`Enter`).\n- Borra el efecto **Trazo** en **RELLENO > Efectos > Trazo**.\n- Añade el efecto en **Efectos y ajustes preestablecidos > Generar > Relleno**.\n- **Color:** `#FFD23F`.\n- Cambia el modo de fusión a **Pantalla** (`F4` para ver la columna de modos).\n- Arrastra la capa debajo de las líneas de contorno.\n- Crea keyframes de opacidad (`T`): `0%` empezando `0,5 s` antes de que termine el dibujo del contorno, y `25%` cuando termina el dibujo.",
           "img": [
             "img/remarcado-avenida/13-1.webp",
-            "img/remarcado-avenida/13-2.webp",]
+            "img/remarcado-avenida/13-2.webp"
+          ]
         }
       ]
     }

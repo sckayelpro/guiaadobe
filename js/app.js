@@ -7,10 +7,14 @@ const BASE = (window.GUIDES_DATA && Array.isArray(window.GUIDES_DATA.guides)) ? 
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const uid = () => "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-const safeImg = src => {
+const safeAsset = (src, allowData = false) => {
   const s = String(src || "").trim();
-  return /^(data:image\/|https?:\/\/|\.?\/|img\/)/i.test(s) ? s : "";
+  if (!s) return "";
+  if (allowData && /^data:image\//i.test(s)) return s;
+  return /^(https?:\/\/|\.?\/|img\/|assets\/)/i.test(s) ? s : "";
 };
+const safeImg = src => safeAsset(src, true);
+const safeMedia = src => safeAsset(src, false);
 
 let data = clone(BASE), hasDraft = false, editing = false, cur = null, saveTimer = 0, query = "";
 let canEdit = new URLSearchParams(location.search).get("edit") === "1";
@@ -112,7 +116,6 @@ async function setCover(file) {
   } catch (e) {}
 }
 
-
 /* ---------- Banner y exportación ---------- */
 function drawBanner() {
   editBtn.hidden = !canEdit && !hasDraft;
@@ -152,7 +155,6 @@ function cardsMarkup() {
   return cards + add + empty;
 }
 
-
 function drawHome() {
   app.innerHTML = `<input class="search" id="q" placeholder="🔍 Buscar guía (ej. 3D, avenidas, pin)…" value="${esc(query)}"><div class="grid" id="grid">${cardsMarkup()}</div>`;
   $("#q").oninput = e => {
@@ -167,7 +169,7 @@ function drawGuide() {
   const done = progress(g.id), n = g.steps.length, pct = n ? Math.round(done.filter(x => x < n).length / n * 100) : 0;
   const badges = [g.level, g.time].filter(Boolean).map(b => `<span class="badge">${esc(b)}</span>`).join("");
 
-    const coverSrc = safeImg(g.cover);
+  const coverSrc = safeImg(g.cover);
   const head = editing
     ? `<div class="cover-edit" data-cover-drop>
          ${coverSrc ? `<img src="${esc(coverSrc)}" alt="Portada">` : ""}
@@ -179,12 +181,38 @@ function drawGuide() {
        </div>
        <div class="row" style="margin:14px 0 0"><input id="ge" style="width:84px;font-size:26px;text-align:center" maxlength="4" value="${esc(g.e)}" aria-label="Emoji"><input id="gt" style="flex:1" value="${esc(g.t)}" aria-label="Título"></div>
        <input id="gd" style="margin:8px 0 0" placeholder="Descripción corta" value="${esc(g.d)}">
-       <div class="row"><input id="gl" style="flex:1" placeholder="Nivel (ej. Básico / Medio)" value="${esc(g.level || "")}"><input id="gm" style="flex:1" placeholder="Tiempo (ej. ~5 min)" value="${esc(g.time || "")}"></div>`
+       <div class="row"><input id="gl" style="flex:1" placeholder="Nivel (ej. Básico / Medio)" value="${esc(g.level || "")}"><input id="gm" style="flex:1" placeholder="Tiempo (ej. ~5 min)" value="${esc(g.time || "")}"></div>
+       <div class="row">
+         <input id="gvid" style="flex:1" placeholder="Video final (ej. assets/guia/preview.mp4)" value="${esc(g.previewVideo || "")}">
+       </div>
+       <div class="row">
+         <input id="gzip" style="flex:1" placeholder="Paquete .zip o URL Drive (ej. assets/guia/pack.zip)" value="${esc((g.downloads && g.downloads.zip) || "")}">
+       </div>
+       <div class="row">
+         <input id="gaep" style="flex:1" placeholder="Archivo .aep (ej. assets/guia/proyecto.aep)" value="${esc((g.downloads && g.downloads.aep) || "")}">
+         <input id="gorig" style="flex:1" placeholder="Video original (ej. assets/guia/original.mp4)" value="${esc((g.downloads && g.downloads.sourceVideo) || "")}">
+       </div>`
     : `${coverSrc ? `<img class="hero-cover" src="${esc(coverSrc)}" alt="Resultado final de ${esc(g.t)}">` : ""}
        <div class="hero"><span class="e">${esc(g.e)}</span><h2>${esc(g.t)}</h2></div>
        ${badges ? `<div class="meta-row">${badges}</div>` : ""}
        <p class="desc">${esc(g.d)}</p>`;
 
+  const vidSrc = safeMedia(g.previewVideo);
+  const dl = g.downloads || {};
+  const zipSrc = safeMedia(dl.zip);
+  const aepSrc = safeMedia(dl.aep);
+  const origSrc = safeMedia(dl.sourceVideo);
+  const isExternalZip = /^https?:\/\//i.test(zipSrc);
+  const mediaHtml = (!editing && (vidSrc || zipSrc || aepSrc || origSrc))
+    ? `<section class="media-panel" aria-label="Resultado y archivos del proyecto">
+         ${vidSrc ? `<h3>Resultado final</h3><video class="preview-video" src="${esc(vidSrc)}" controls playsinline preload="metadata" loop muted></video>` : ""}
+         ${(zipSrc || aepSrc || origSrc) ? `<div class="dl-row">
+           ${zipSrc ? `<a class="dl-btn" href="${esc(zipSrc)}"${isExternalZip ? ' target="_blank" rel="noopener noreferrer"' : " download"}>🗜️ Descargar proyecto (.zip)</a>` : ""}
+           ${aepSrc ? `<a class="dl-btn" href="${esc(aepSrc)}" download>📦 Descargar proyecto (.aep)</a>` : ""}
+           ${origSrc ? `<a class="dl-btn" href="${esc(origSrc)}" download>🎞️ Video original optimizado</a>` : ""}
+         </div>` : ""}
+       </section>`
+    : "";
 
   const steps = g.steps.map((s, i) => {
     const imgs = (s.img || []).map((raw, k) => {
@@ -207,6 +235,7 @@ function drawGuide() {
 
   app.innerHTML = `<div class="guide-bar"><button id="back">← Todas las guías</button>${!editing ? `<button class="sm" id="share">🔗 Copiar enlace</button>` : ""}</div>
     ${head}
+    ${mediaHtml}
     ${!editing && n ? `<div class="bar"><i style="width:${pct}%"></i></div><p class="note">Toca el número de cada paso para marcarlo como hecho (${pct}%). <a href="#" id="reset" style="color:inherit">Reiniciar</a></p>` : ""}
     <div class="steps">${steps || '<div class="empty">Esta guía no tiene pasos todavía.</div>'}</div>
     ${editing ? '<div class="row"><button class="p" id="addstep">＋ Añadir paso</button><button class="d" id="delguide">Eliminar guía</button></div>' : ""}`;
@@ -230,13 +259,13 @@ app.addEventListener("click", e => {
   const d = t.dataset, g = data.guides.find(x => x.id === cur);
   if (d.copy != null) { copyText(d.copy, "Copiado al portapapeles"); return; }
   if (t.tagName === "IMG" && !t.classList.contains("card-cover")) {
-  const src = safeImg(t.src); if (!src) return;
-  $("#lb").innerHTML = `<img src="${esc(src)}" alt="">`;
-  $("#lb").style.display = "grid"; return;
-}
+    const src = safeImg(t.src); if (!src) return;
+    $("#lb").innerHTML = `<img src="${esc(src)}" alt="">`;
+    $("#lb").style.display = "grid"; return;
+  }
 
   if (t.id === "upcover") { const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.onchange = () => setCover(f.files[0]); f.click(); return; }
-if (t.id === "rmcover") { delete g.cover; changed(); drawGuide(); return; }
+  if (t.id === "rmcover") { delete g.cover; changed(); drawGuide(); return; }
 
   if (d.go) { location.hash = d.go; return; }
   if (t.id === "back") { location.hash = ""; return; }
@@ -269,6 +298,10 @@ app.addEventListener("input", e => {
   else if (x.id === "gm") g.time = x.value;
   else if (x.dataset.t != null) g.steps[+x.dataset.t].t = x.value;
   else if (x.dataset.b != null) g.steps[+x.dataset.b].b = x.value;
+  else if (x.id === "gvid") g.previewVideo = x.value.trim();
+  else if (x.id === "gzip") { g.downloads = g.downloads || {}; g.downloads.zip = x.value.trim(); }
+  else if (x.id === "gaep") { g.downloads = g.downloads || {}; g.downloads.aep = x.value.trim(); }
+  else if (x.id === "gorig") { g.downloads = g.downloads || {}; g.downloads.sourceVideo = x.value.trim(); }
   else return;
   changed();
 });
@@ -295,7 +328,6 @@ app.addEventListener("drop", e => {
   e.preventDefault(); b.classList.remove("drop");
   addImages(+b.dataset.drop, [...e.dataTransfer.files].filter(f => f.type.startsWith("image/")));
 });
-
 
 banner.addEventListener("click", async e => {
   if (e.target.id === "export") exportData();
@@ -330,5 +362,6 @@ window.addEventListener("hashchange", route);
     else { data = draft; hasDraft = true; }
   }
   drawBanner(); route();
+
 })();
 })();
